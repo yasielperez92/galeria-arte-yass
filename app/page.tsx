@@ -279,8 +279,7 @@ export default function Home() {
                 <button onClick={() => setObraSeleccionada(obra)} className="block w-full text-left" aria-label={`Ver ${obra.titulo}`}>
                   <div className="relative aspect-[1.12/1] overflow-hidden bg-[#211e1a]">
                     {obra.imagenUrl && <Image src={obra.imagenUrl} alt={obra.titulo} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" loading="lazy" unoptimized className="object-cover transition duration-700 group-hover:scale-[1.035]" />}
-                    <span className={`absolute right-4 top-4 rounded-full px-3 py-2 text-[10px] uppercase tracking-[0.12em] ${obra.disponible ? "bg-[#e9e1d5] text-[#28231e]" : "bg-[#37332f] text-[#d2c8bb]"}`}>{obra.disponible ? "Disponible" : "Vendida"}</span>
-                    {obra.destacada && <span className="absolute left-4 top-4 rounded-full bg-[#f3262e] px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-white">Destacada</span>}
+                    <span aria-label={obra.disponible ? "Disponible" : "Sold"} className={`absolute right-0 top-0 h-16 w-16 ${obra.disponible ? "bg-[#22c55e]" : "bg-[#f4d03f]"} text-[#211e1a] [clip-path:polygon(100%_0,100%_100%,0_0)] drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)]`}><span className="absolute right-[-0.5rem] top-[2rem] w-16 -translate-y-1/2 rotate-45 text-center font-sans text-[9px] font-black leading-none tracking-[0.05em]">{obra.disponible ? "DISPONIBLE" : "SOLD"}</span></span>
                   </div>
                   <div className="flex items-start justify-between gap-2 pt-2">
                     <div><h3 className="text-sm font-medium sm:text-base">{obra.titulo}</h3><p className="mt-1 text-[10px] text-white/60 sm:text-xs">{obra.tecnica}{obra.dimensiones ? ` · ${obra.dimensiones}` : ""}{obra.anio ? ` · ${obra.anio}` : ""}</p></div>
@@ -288,7 +287,7 @@ export default function Home() {
                   </div>
                 </button>
                 <div className="mt-3 flex gap-2">
-                  <a href={enlaceWhatsApp(obra)} target="_blank" rel="noreferrer" className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#d6c6ae] px-3 text-center text-[10px] font-medium tracking-[0.12em] text-[#211e1a] transition-all duration-300 hover:bg-[#bf775f]">{obra.disponible ? "COMPRAR / CONSULTAR" : "CONSULTAR OBRA"}</a>
+                  {obra.disponible && <a href={enlaceWhatsApp(obra)} target="_blank" rel="noreferrer" className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#d6c6ae] px-3 text-center text-[10px] font-medium tracking-[0.12em] text-[#211e1a] transition-all duration-300 hover:bg-[#bf775f]">COMPRAR</a>}
                   <button onClick={() => compartir(obra)} aria-label={`Compartir ${obra.titulo}`} className="grid min-h-11 min-w-12 place-items-center rounded-full border border-[#484139] text-[#d6c6ae] transition-all duration-300 hover:border-[#bf775f] hover:bg-[#bf775f]/10" title="Compartir"><IconoCompartir /></button>
                 </div>
               </article>)}
@@ -311,12 +310,12 @@ export default function Home() {
               <div className="pb-8">
                 <p className="eyebrow">{obraSeleccionada.colecciones.join(" · ")} · {obraSeleccionada.disponible ? "DISPONIBLE" : "VENDIDA"}</p>
                 <h2 className="display-title mt-4 text-4xl font-light leading-tight sm:text-6xl">{obraSeleccionada.titulo}</h2>
+                {obraSeleccionada.audioUrl && <div className="audio-panel mt-4 p-4 sm:p-5"><div className="mb-3 flex items-center gap-3"><span className="audio-glyph">♫</span><div><p className="text-[10px] tracking-[0.17em] text-[#d2a08c]">PAISAJE SONORO</p><p className="mt-1 font-serif text-sm">Escucha esta obra</p></div></div><audio controls preload="none" src={obraSeleccionada.audioUrl} className="art-audio w-full" /></div>}
                 <p className="mt-4 font-serif text-2xl text-[#d2a08c]">{obraSeleccionada.precio ? `$${obraSeleccionada.precio}` : "Precio a consultar"}</p>
                 <div className="my-6 h-px w-14 bg-[#bf775f]" />
                 <dl className="space-y-2 text-sm text-[#b9b0a5]">{[["Técnica", obraSeleccionada.tecnica], ["Dimensiones", obraSeleccionada.dimensiones], ["Año", obraSeleccionada.anio]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="inline text-[#f4efe7]">{label}: </dt><dd className="inline">{value}</dd></div>)}</dl>
                 {obraSeleccionada.descripcion && <p className="mt-6 text-sm leading-relaxed text-[#b9b0a5]">{obraSeleccionada.descripcion}</p>}
-                {obraSeleccionada.audioUrl && <div className="audio-panel mt-7 p-4 sm:p-5"><div className="mb-3 flex items-center gap-3"><span className="audio-glyph">♫</span><div><p className="text-[10px] tracking-[0.17em] text-[#d2a08c]">PAISAJE SONORO</p><p className="mt-1 font-serif text-sm">Escucha esta obra</p></div></div><audio controls preload="none" src={obraSeleccionada.audioUrl} className="art-audio w-full" /></div>}
-                <div className="mt-7 flex gap-3"><a href={enlaceWhatsApp(obraSeleccionada)} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center bg-[#d6c6ae] px-4 text-center text-xs tracking-[0.12em] text-[#211e1a] transition hover:bg-[#bf775f]">{obraSeleccionada.disponible ? "COMPRAR / CONSULTAR OBRA" : "CONSULTAR OBRA"}</a><button onClick={() => compartir(obraSeleccionada)} className="grid min-h-12 min-w-14 place-items-center border border-[#484139] text-[#d6c6ae] hover:border-[#bf775f]" aria-label="Compartir obra" title="Compartir obra"><IconoCompartir /></button></div>
+                <div className="mt-7 flex gap-3">{obraSeleccionada.disponible && <a href={enlaceWhatsApp(obraSeleccionada)} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center bg-[#d6c6ae] px-4 text-center text-xs tracking-[0.12em] text-[#211e1a] transition hover:bg-[#bf775f]">COMPRAR</a>}<button onClick={() => compartir(obraSeleccionada)} className="grid min-h-12 min-w-14 place-items-center border border-[#484139] text-[#d6c6ae] hover:border-[#bf775f]" aria-label="Compartir obra" title="Compartir obra"><IconoCompartir /></button></div>
               </div>
             </div>
           </div>
