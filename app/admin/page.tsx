@@ -145,6 +145,9 @@ export default function AdminPage() {
   const [editPrecio, setEditPrecio] = useState("");
   const [editDisponible, setEditDisponible] = useState(true);
   const [editImagen, setEditImagen] = useState<File | null>(null);
+  const [editVistaPrevia, setEditVistaPrevia] = useState("");
+  const editVistaPreviaUrl = useRef("");
+  const [editEditorAbierto, setEditEditorAbierto] = useState(false);
   const [editAudio, setEditAudio] = useState<File | null>(null);
   const [artistaNombre, setArtistaNombre] = useState("Yasiel Pérez Díaz");
   const [artistaBio, setArtistaBio] = useState("");
@@ -202,6 +205,13 @@ export default function AdminPage() {
     setVistaPreviaObra(vistaPreviaObraUrl.current);
   }
 
+  function cambiarImagenEdicion(archivo: File | null) {
+    if (editVistaPreviaUrl.current) URL.revokeObjectURL(editVistaPreviaUrl.current);
+    editVistaPreviaUrl.current = archivo ? URL.createObjectURL(archivo) : "";
+    setEditImagen(archivo);
+    setEditVistaPrevia(editVistaPreviaUrl.current);
+  }
+
   function cambiarFotoArtista(archivo: File | null) {
     if (vistaPreviaFotoUrl.current) URL.revokeObjectURL(vistaPreviaFotoUrl.current);
     vistaPreviaFotoUrl.current = archivo ? URL.createObjectURL(archivo) : "";
@@ -221,6 +231,7 @@ export default function AdminPage() {
   useEffect(() => () => {
     if (vistaPreviaFotoUrl.current) URL.revokeObjectURL(vistaPreviaFotoUrl.current);
     if (vistaPreviaObraUrl.current) URL.revokeObjectURL(vistaPreviaObraUrl.current);
+    if (editVistaPreviaUrl.current) URL.revokeObjectURL(editVistaPreviaUrl.current);
   }, []);
 
   useEffect(() => {
@@ -500,7 +511,8 @@ export default function AdminPage() {
     setNuevaColeccionEdicion("");
     setEditPrecio(obra.precio || "");
     setEditDisponible(obra.disponible ?? true);
-    setEditImagen(null);
+    cambiarImagenEdicion(null);
+    setEditEditorAbierto(false);
     setEditAudio(null);
 
     window.scrollTo({
@@ -510,6 +522,8 @@ export default function AdminPage() {
   }
 
   function cancelarEdicion() {
+    cambiarImagenEdicion(null);
+    setEditEditorAbierto(false);
     setObraEditando(null);
     setSeccionActiva("obras");
   }
@@ -564,6 +578,8 @@ export default function AdminPage() {
         )
       );
 
+      cambiarImagenEdicion(null);
+      setEditEditorAbierto(false);
       setObraEditando(null);
       setMensaje("Obra actualizada correctamente.");
     } catch (error) {
@@ -1284,9 +1300,10 @@ export default function AdminPage() {
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <div><label className="mb-2 block text-sm text-gray-400">Reemplazar imagen (opcional)</label><input type="file" accept="image/*" onChange={(e) => setEditImagen(e.target.files?.[0] || null)} className="w-full text-sm text-gray-400" />{editImagen && <p className="mt-2 text-xs text-gray-500">Nueva imagen: {editImagen.name}</p>}</div>
+              <div className="space-y-3"><label className="mb-2 block text-sm text-gray-400">Imagen de la obra</label><div className="relative aspect-[4/3] max-w-sm overflow-hidden border border-zinc-700 bg-zinc-900">{editVistaPrevia || obraEditando.imagenUrl ? <Image src={editVistaPrevia || obraEditando.imagenUrl} alt={`Vista previa de ${obraEditando.titulo}`} fill unoptimized className="object-contain" /> : <span className="grid h-full place-items-center text-sm text-gray-500">Sin imagen</span>}</div><button type="button" onClick={() => setEditEditorAbierto(true)} disabled={!editVistaPrevia && !obraEditando.imagenUrl} className="border border-zinc-700 px-4 py-2 text-sm text-white hover:border-red-500 disabled:cursor-not-allowed disabled:opacity-50">Editar imagen actual</button><label className="block text-xs text-gray-400">Reemplazar imagen (opcional)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const archivo = e.target.files?.[0] || null; cambiarImagenEdicion(archivo); setEditEditorAbierto(Boolean(archivo)); }} className="mt-2 block w-full text-sm text-gray-400" /></label>{editImagen && <p className="text-xs text-gray-500">Imagen lista: {editImagen.name}</p>}</div>
               <div><label className="mb-2 block text-sm text-gray-400">Reemplazar audio (opcional)</label><input type="file" accept="audio/*" onChange={(e) => setEditAudio(e.target.files?.[0] || null)} className="w-full text-sm text-gray-400" />{editAudio && <p className="mt-2 text-xs text-gray-500">Nuevo audio: {editAudio.name}</p>}</div>
             </div>
+            {editEditorAbierto && <ImageEditor src={editVistaPrevia || obraEditando.imagenUrl} fileName={editImagen?.name || "obra.jpg"} onApply={(archivo) => { cambiarImagenEdicion(archivo); setEditEditorAbierto(false); }} onCancel={() => setEditEditorAbierto(false)} />}
 
               <div className="flex gap-3">
 

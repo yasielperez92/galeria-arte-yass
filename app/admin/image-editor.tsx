@@ -21,6 +21,7 @@ export default function ImageEditor({ src, fileName, onApply, onCancel }: Props)
 
   useEffect(() => {
     const image = new window.Image();
+    image.crossOrigin = "anonymous";
     image.onload = () => {
       imageRef.current = image;
       setLoadedSrc(src);
